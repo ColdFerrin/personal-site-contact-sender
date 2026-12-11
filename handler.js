@@ -2,7 +2,7 @@ import { SES } from "@aws-sdk/client-ses";
 
 const ses = new SES();
 
-function sendEmail(formData, callback) {
+function sendEmail(formData) {
     const emailParams = {
         Source: 'ferrinkatz@ferrinkatz.com', // SES SENDING EMAIL
         ReplyToAddresses: [formData.reply_to],
@@ -23,29 +23,32 @@ function sendEmail(formData, callback) {
         },
     };
 
-    ses.sendEmail(emailParams, callback);
+    return ses.sendEmail(emailParams);
 }
 
-function staticSiteMailer(event, context, callback) {
+// Node.js 24+ Lambda runtimes only support async (promise-based) handlers.
+async function staticSiteMailer(event) {
     let formData = JSON.parse(event.body);
     formData.source = event.requestContext.path;
     console.log(event)
 
-    sendEmail(formData, function(err, data) {
-        let url = process.env.URL;
-        const response = {
-            statusCode: err ? 500 : 200,
-            headers: {
-                'Content-Type': 'application/json',
-                'Access-Control-Allow-Origin': url,
-            },
-            body: JSON.stringify({
-                message: err ? err.message : data,
-            }),
-        };
+    let statusCode = 200;
+    let message;
+    try {
+        message = await sendEmail(formData);
+    } catch (err) {
+        statusCode = 500;
+        message = err.message;
+    }
 
-        callback(null, response);
-    });
+    return {
+        statusCode,
+        headers: {
+            'Content-Type': 'application/json',
+            'Access-Control-Allow-Origin': process.env.URL,
+        },
+        body: JSON.stringify({ message }),
+    };
 }
 
 export { staticSiteMailer }
