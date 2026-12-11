@@ -9,6 +9,9 @@
   "dependencies": {
     "@aws-sdk/client-ses": "^3.914.0",
     "axios": "^1.12.2",
-    "serverless": "^4.21.1"
+    "serverless": "^4.49.0"
+  },
+  "allowScripts": {
+    "serverless@4.49.0": true
   }
 }

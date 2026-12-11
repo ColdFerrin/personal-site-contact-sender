@@ -1,5 +1,5 @@
 
-frameworkVersion: ~4.21.1
+frameworkVersion: ~4.49.0
 
 service: static-site-mailer
 
@@ -17,7 +17,7 @@ provider:
   name: aws
   stage: ${opt:stage, 'dev'}
   environment: ${file(./env.yml):${opt:stage, self:provider.stage}}
-  runtime: nodejs22.x
+  runtime: nodejs24.x
   tracing:
     lambda: true
   iam:
